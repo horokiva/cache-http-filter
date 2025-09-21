@@ -1,0 +1,32 @@
+// api/extensions/filters/http/cache_coalesce/v3/cache_coalesce.proto
+syntax = "proto3";
+
+package envoy.extensions.filters.http.cache_coalesce.v3;
+
+import "google/protobuf/duration.proto";
+import "validate/validate.proto";
+
+// Configuration for the cache coalesce HTTP filter
+message CacheCoalesceConfig {
+  // Size of each ring buffer (number of entries per host)
+  // Must be greater than 0
+  uint32 ring_buffer_size = 1 [(validate.rules).uint32 = {gt: 0}];
+  
+  // Time-to-live for cached entries
+  // Must be greater than 0
+  google.protobuf.Duration ttl = 2 [(validate.rules).duration = {gt {}}];
+  
+  // Template for generating cache keys
+  // Default: "%REQ(:AUTHORITY)%|%REQ(:PATH)%"
+  // Supports Envoy's standard substitution format
+  string key_template = 3;
+  
+  // Maximum size of cached response bodies (in bytes)
+  // Responses larger than this won't be cached
+  // Default: 1MB, 0 = no limit
+  uint64 max_body_size = 4;
+  
+  // Whether to enable request coalescing
+  // Default: true
+  bool enable_coalescing = 5;
+}
