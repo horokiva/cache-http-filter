@@ -19,7 +19,7 @@ A high-performance HTTP caching and request coalescing filter for Envoy Proxy th
 
 ```bash
 # Clone with submodules
-git clone --recursive https://github.com/yourusername/envoy-cache-filter.git
+git clone --recursive https://github.com/yourusername/cache-http-filter.git
 cd envoy-cache-filter
 
 # Build the project
