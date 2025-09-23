@@ -18,7 +18,7 @@ jobs:
           submodules: recursive  # Important for Envoy submodules
 
       - name: Setup Bazel cache
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cache/bazel
@@ -61,7 +61,7 @@ jobs:
         run: ./test/integration_test.sh
 
       - name: Upload test logs on failure
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: test-logs
