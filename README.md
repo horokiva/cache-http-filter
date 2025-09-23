@@ -2,7 +2,7 @@
 
 A high-performance HTTP caching and request coalescing filter for Envoy Proxy that implements RAM-only caching with thundering herd protection.
 
-[(https://github.com/envoyproxy/artwork/blob/main/PNG/Envoy_Logo_Final_PANTONE.png)]
+![Fail](https://github.com/envoyproxy/artwork/blob/main/PNG/Envoy_Logo_Final_PANTONE.png)
 
 ## Features
 
