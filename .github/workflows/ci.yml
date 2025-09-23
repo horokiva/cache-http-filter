@@ -27,6 +27,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-bazel-
 
+      - name: Check GCC version
+        run: |
+          gcc --version
+          g++ --version
+
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -41,7 +46,7 @@ jobs:
         run: bazel version
 
       - name: Build proto files
-        run: bazel build //:cache_coalesce_cc_proto
+        run: bazel build //:config --sandbox_debug --verbose_failures
 
       - name: Build cache filter
         run: bazel build //:config
