@@ -30,7 +30,7 @@ echo -e "${YELLOW}Building Envoy binary with cache filter...${NC}"
 bazel build //:envoy
 echo -e "${GREEN}✓ Envoy binary built successfully${NC}"
 
-# Step 5: Run unit tests if they exist 
+# Step 5: Run unit/integration tests if they exist 
 echo -e "${YELLOW}Running unit tests...${NC}"
 
 # TBD
