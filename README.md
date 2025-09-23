@@ -38,7 +38,7 @@ cd envoy-cache-filter
 
 ```bash
 # Start Envoy with cache filter
-./bazel-bin/envoy -c test/test_config.yaml
+./bazel-bin/envoy -c test_config.yaml
 
 # Test caching
 curl -H "Host: httpbin.org" http://localhost:18080/get  # Cache miss
