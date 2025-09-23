@@ -99,7 +99,7 @@ jobs:
           ln -sf $(which bazelisk) /usr/local/bin/bazel
 
       - name: Setup Bazel cache
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cache/bazel
