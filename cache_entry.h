@@ -35,8 +35,8 @@ struct CacheEntry {
   
   // Helper to set headers from another header map
   void setHeaders(const Envoy::Http::ResponseHeaderMap& source_headers) {
-    headers = std::make_unique<Envoy::Http::ResponseHeaderMapImpl>();
-    headers->copyFrom(source_headers);
+    headers = Envoy::Http::ResponseHeaderMapImpl::create();
+    Envoy::Http::ResponseHeaderMapImpl::copyFrom(*headers, source_headers);
   }
   
   // Helper to append body data

@@ -32,8 +32,8 @@ public:
     for (auto* callback : waiting_callbacks) {
       if (callback) {
         auto header_copy = Envoy::Http::ResponseHeaderMapImpl::create();
-        header_copy->copyFrom(headers);
-        callback->encodeHeaders(std::move(header_copy), false);
+        Envoy::Http::ResponseHeaderMapImpl::copyFrom(*header_copy, headers);
+        callback->encodeHeaders(std::move(header_copy), false, "cache-coalescing");
       }
     }
   }
@@ -50,7 +50,7 @@ public:
       if (callback) {
         auto data_copy = std::make_unique<Envoy::Buffer::OwnedImpl>();
         data_copy->add(data);
-        callback->encodeData(std::move(data_copy), end_stream);
+        callback->encodeData(*data_copy, end_stream);
       }
     }
     
@@ -70,14 +70,14 @@ public:
     // If headers already arrived, send them immediately
     if (headers_received_ && building_entry && building_entry->headers) {
       auto header_copy = Envoy::Http::ResponseHeaderMapImpl::create();
-      header_copy->copyFrom(*building_entry->headers);
-      callback->encodeHeaders(std::move(header_copy), false);
+      Envoy::Http::ResponseHeaderMapImpl::copyFrom(*header_copy, *building_entry->headers);
+      callback->encodeHeaders(std::move(header_copy), false, "cache-coalescing");
       
       // If we also have body data, send it
       if (building_entry->body.length() > 0) {
         auto data_copy = std::make_unique<Envoy::Buffer::OwnedImpl>();
         data_copy->add(building_entry->body);
-        callback->encodeData(std::move(data_copy), complete_);
+        callback->encodeData(*data_copy, complete_);
       }
     }
   }

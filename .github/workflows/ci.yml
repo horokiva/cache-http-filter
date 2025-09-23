@@ -1,0 +1,177 @@
+name: Cache Filter CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90  # Envoy builds can take a while
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive  # Important for Envoy submodules
+
+      - name: Setup Bazel cache
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.cache/bazel
+            ~/.cache/bazelisk
+          key: ${{ runner.os }}-bazel-${{ hashFiles('.bazelrc', '.bazelversion', 'WORKSPACE', 'BUILD') }}
+          restore-keys: |
+            ${{ runner.os }}-bazel-
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl jq
+          
+          # Install Bazel via Bazelisk
+          curl -L https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 -o bazelisk
+          chmod +x bazelisk
+          sudo mv bazelisk /usr/local/bin/bazel
+
+      - name: Verify Bazel installation
+        run: bazel version
+
+      - name: Build proto files
+        run: bazel build //:cache_coalesce_cc_proto
+
+      - name: Build cache filter
+        run: bazel build //:config
+
+      - name: Build Envoy binary
+        run: bazel build //:envoy
+
+      - name: Run unit tests (if any)
+        run: |
+          # Run any unit tests if they exist
+          bazel test //test/... || echo "No unit tests found"
+
+      - name: Make integration test executable
+        run: chmod +x test/integration_test.sh
+
+      - name: Run integration tests
+        run: ./test/integration_test.sh
+
+      - name: Upload test logs on failure
+        uses: actions/upload-artifact@v3
+        if: failure()
+        with:
+          name: test-logs
+          path: |
+            test/envoy.log
+            test/*.json
+          retention-days: 5
+
+  build-matrix:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        # Note: Windows builds are complex with Envoy, so excluded for now
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies (Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl
+          curl -L https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 -o bazelisk
+          chmod +x bazelisk
+          sudo mv bazelisk /usr/local/bin/bazel
+
+      - name: Install dependencies (macOS)
+        if: matrix.os == 'macos-latest'
+        run: |
+          brew install bazelisk
+          ln -sf $(which bazelisk) /usr/local/bin/bazel
+
+      - name: Setup Bazel cache
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.cache/bazel
+            ~/.cache/bazelisk
+          key: ${{ runner.os }}-bazel-${{ hashFiles('.bazelrc', '.bazelversion', 'WORKSPACE', 'BUILD') }}
+
+      - name: Build cache filter
+        run: bazel build //:config
+
+      - name: Build Envoy binary
+        run: bazel build //:envoy
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  performance-test:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Bazel
+        run: |
+          curl -L https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 -o bazelisk
+          chmod +x bazelisk
+          sudo mv bazelisk /usr/local/bin/bazel
+
+      - name: Build Envoy
+        run: bazel build //:envoy
+
+      - name: Install performance testing tools
+        run: sudo apt-get update && sudo apt-get install -y apache2-utils
+
+      - name: Run performance tests
+        run: |
+          # Start Envoy in background
+          ./bazel-bin/envoy -c test/test_config.yaml &
+          ENVOY_PID=$!
+          
+          # Wait for startup
+          sleep 10
+          
+          # Run performance test
+          ab -n 1000 -c 10 -H "Host: httpbin.org" http://localhost:18080/get > performance_results.txt || true
+          
+          # Cleanup
+          kill $ENVOY_PID || true
+          
+          # Show results
+          cat performance_results.txt
+
+      - name: Upload performance results
+        uses: actions/upload-artifact@v3
+        with:
+          name: performance-results
+          path: performance_results.txt

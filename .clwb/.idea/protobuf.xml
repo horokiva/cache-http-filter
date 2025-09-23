@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="BufFileManager">
+    <modules>
+      <module>
+        <dependencies>
+          <set>
+            <option value="buf.build/cncf/xds" />
+            <option value="buf.build/envoyproxy/protoc-gen-validate" />
+            <option value="buf.build/gogo/protobuf" />
+            <option value="buf.build/googleapis/googleapis:62f35d8aed1149c291d606d958a7ce32" />
+            <option value="buf.build/opentelemetry/opentelemetry" />
+            <option value="buf.build/prometheus/client-model" />
+          </set>
+        </dependencies>
+        <lockedDependencies>
+          <dependency>
+            <commit>c313df85559e44248d0115969f2c8c24</commit>
+            <owner>cncf</owner>
+            <remote>buf.build</remote>
+            <repository>xds</repository>
+          </dependency>
+          <dependency>
+            <commit>6607b10f00ed4a3d98f906807131c44a</commit>
+            <owner>envoyproxy</owner>
+            <remote>buf.build</remote>
+            <repository>protoc-gen-validate</repository>
+          </dependency>
+          <dependency>
+            <commit>5461a3dfa9d941da82028ab185dc2a0e</commit>
+            <owner>gogo</owner>
+            <remote>buf.build</remote>
+            <repository>protobuf</repository>
+          </dependency>
+          <dependency>
+            <commit>62f35d8aed1149c291d606d958a7ce32</commit>
+            <owner>googleapis</owner>
+            <remote>buf.build</remote>
+            <repository>googleapis</repository>
+          </dependency>
+          <dependency>
+            <commit>43554dfbbfbd4873bde8993d32ea8332</commit>
+            <owner>opentelemetry</owner>
+            <remote>buf.build</remote>
+            <repository>opentelemetry</repository>
+          </dependency>
+          <dependency>
+            <commit>1d56a02d481a412a83b3c4984eb90c2e</commit>
+            <owner>prometheus</owner>
+            <remote>buf.build</remote>
+            <repository>client-model</repository>
+          </dependency>
+        </lockedDependencies>
+        <path>$PROJECT_DIR$/../envoy/api</path>
+        <yaml>$PROJECT_DIR$/../envoy/api/buf.yaml</yaml>
+      </module>
+      <module>
+        <path>$PROJECT_DIR$/../envoy/bazel-envoy/external/com_google_protobuf/compatibility</path>
+        <yaml>$PROJECT_DIR$/../envoy/bazel-envoy/external/com_google_protobuf/compatibility/buf.yaml</yaml>
+      </module>
+      <module>
+        <dependencies>
+          <set>
+            <option value="buf.build/googleapis/googleapis" />
+          </set>
+        </dependencies>
+        <path>$PROJECT_DIR$/../envoy/bazel-envoy/external/dev_cel/proto</path>
+        <yaml>$PROJECT_DIR$/../envoy/bazel-envoy/external/dev_cel/proto/buf.yaml</yaml>
+      </module>
+      <module>
+        <dependencies>
+          <set>
+            <option value="buf.build/cncf/xds" />
+            <option value="buf.build/envoyproxy/protoc-gen-validate" />
+            <option value="buf.build/gogo/protobuf" />
+            <option value="buf.build/googleapis/googleapis:62f35d8aed1149c291d606d958a7ce32" />
+            <option value="buf.build/opentelemetry/opentelemetry" />
+            <option value="buf.build/prometheus/client-model" />
+          </set>
+        </dependencies>
+        <path>$PROJECT_DIR$/../envoy/bazel-envoy/external/envoy_api</path>
+        <yaml>$PROJECT_DIR$/../envoy/bazel-envoy/external/envoy_api/buf.yaml</yaml>
+      </module>
+      <module>
+        <path>$PROJECT_DIR$/../envoy/bazel-envoy/external/opentelemetry_proto</path>
+        <yaml>$PROJECT_DIR$/../envoy/bazel-envoy/external/opentelemetry_proto/buf.yaml</yaml>
+      </module>
+    </modules>
+  </component>
+</project>

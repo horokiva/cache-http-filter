@@ -23,7 +23,7 @@ void CacheFilter::serveCachedResponse(const CacheEntry& entry) {
     entry.body.toString(),
     [&entry](Http::ResponseHeaderMap& response_headers) {
       if (entry.headers) {
-        response_headers.copyFrom(*entry.headers);
+        Envoy::Http::ResponseHeaderMapImpl::copyFrom(response_headers, *entry.headers);
       }
       // Add cache hit indicator
       response_headers.addCopy(Http::LowerCaseString("x-cache"), "HIT");
@@ -40,9 +40,14 @@ bool CacheFilter::isCacheable(const Http::ResponseHeaderMap& headers) const {
   return status == 200;
 }
 
+bool CacheFilter::isGetRequest(const Http::RequestHeaderMap& headers) const {
+    const auto method = headers.getMethodValue();
+    return method == "GET";
+}
+
 Http::FilterHeadersStatus CacheFilter::decodeHeaders(Http::RequestHeaderMap& headers, bool /*end_stream*/) {
   // Only handle GET requests for caching
-  is_get_request_ = Http::Utility::isGet(headers);
+  is_get_request_ = isGetRequest(headers);
   if (!is_get_request_) {
     return Http::FilterHeadersStatus::Continue;
   }
