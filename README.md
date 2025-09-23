@@ -35,8 +35,8 @@ TBD
 ./bazel-bin/envoy -c test_config.yaml
 
 # Test caching
-curl -H "Host: httpbin.org" http://localhost:18080/get  # Cache miss
-curl -H "Host: httpbin.org" http://localhost:18080/get  # Cache hit
+curl -H "Host: httpbin.org" http://localhost:8080/get  # Cache miss
+curl -H "Host: httpbin.org" http://localhost:8080/get  # Cache hit
 ```
 
 ## Architecture
