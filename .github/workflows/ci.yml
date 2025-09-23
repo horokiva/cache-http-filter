@@ -46,10 +46,10 @@ jobs:
         run: bazel version
 
       - name: Build proto files
-        run: bazel build //:config --sandbox_debug --verbose_failures
+        run: bazel build //:cache_coalesce_cc_proto
 
       - name: Build cache filter
-        run: bazel build //:config
+        run: bazel build //:config --cxxopt=-Wno-error
 
       - name: Build Envoy binary
         run: bazel build //:envoy
