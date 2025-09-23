@@ -26,13 +26,7 @@ cd envoy-cache-filter
 
 ### Test
 
-```bash
-# Run all tests
-./scripts/test.sh
-
-# Or run integration tests only
-./test/integration_test.sh
-```
+TBD
 
 ### Run
 
