@@ -18,7 +18,7 @@ jobs:
           submodules: recursive  # Important for Envoy submodules
 
       - name: Setup Bazel cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cache/bazel
